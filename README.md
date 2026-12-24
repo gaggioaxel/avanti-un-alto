@@ -6,7 +6,7 @@ Web app per giocare a voce al gioco finale: rispondi sempre sbagliato, contro il
 
 ## Le tue domande
 
-Da «Cambia le domande» puoi incollare il testo, caricare un file txt o csv o scriverle a mano. Una domanda per riga, con le due risposte separate da `|` oppure da `;`:
+Da «Cambia le domande» puoi incollare o scrivere il testo, oppure caricare un file txt o csv. Quelle in elenco si modificano lì. Una domanda per riga, con le due risposte separate da `|` oppure da `;`:
 
 ```
 Gatto o cane, chi abbaia? | Gatto | Cane
