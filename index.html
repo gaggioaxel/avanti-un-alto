@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Avanti un altro</title>
+<meta name="description" content="Gioco a quiz da fare a voce: bisogna rispondere sempre sbagliato, contro il tempo.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2230cf">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2230cf;--deep:#161f96;--ink:#fff;--soft:#cfd5ff;--pink:#ff5fa8;--paper:#fff;--dark:#12164f;--ok:#0b9f52;--no:#e0182d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,12vw,52px)}h2{font-size:32px}p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;border-radius:14px;min-height:48px;padding:10px 18px;font-weight:800;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:var(--deep);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.45}
+[hidden]{display:none!important}
+main{min-height:100%;max-width:620px;margin:auto;display:flex;flex-direction:column;gap:16px;padding:calc(16px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.go{background:var(--pink);color:var(--dark);font-size:22px;min-height:64px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+#art{display:block;width:calc(100% + 36px);margin:0 -18px;height:auto}
+label{display:grid;gap:5px;font-weight:700;font-size:15px}
+input,textarea,select{width:100%;background:#fff;color:var(--dark);border:0;border-radius:10px;padding:10px 12px;font-size:16px;min-height:46px;font-weight:500}
+textarea{min-height:150px;resize:vertical}
+label.ck{display:flex;align-items:center;gap:12px;font-size:16px;min-height:44px}
+label.ck input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--pink)}
+summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+ol{margin:0;padding-left:1.3em;display:grid;gap:7px}
+.note{color:var(--soft);font-size:15px}
+/* gioco */
+#game{height:100%;gap:12px}
+#top{display:flex;justify-content:space-between;align-items:end}
+#clock{font-size:64px;font-variant-numeric:tabular-nums}
+#prize{font-size:28px;text-align:right}
+p:empty{display:none}
+#lab,#plab{display:block;font:700 14px/1.3 Figtree,sans-serif;color:var(--soft)}
+#bulbs{display:flex;gap:3px}
+#bulbs i{flex:1;height:12px;border-radius:6px;background:var(--deep)}
+#bulbs i.on{background:#fff}#bulbs i.now{background:var(--pink)}
+#q{flex:1;display:grid;place-content:center;text-align:center;font:800 clamp(23px,7vw,34px)/1.18 Figtree,sans-serif;overflow:auto;text-wrap:balance}
+#ans{display:grid;gap:12px}
+#ans button{min-height:clamp(84px,16vh,130px);background:var(--paper);color:var(--dark);font-size:clamp(23px,7vw,32px);line-height:1.1;border-radius:22px;box-shadow:0 6px 0 var(--deep);overflow-wrap:anywhere}
+#ans button.ok{background:var(--ok);color:#fff}#ans button.no{background:var(--no);color:#fff}
+body.bad{background:#8d0c22}body.good{background:#0a6b3c}
+#tools button{font-size:15px;padding:8px}
+#freeze{background:var(--pink);color:var(--dark);font-size:20px}
+#cover{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;gap:16px;text-align:center;padding:24px}
+#end{justify-content:center;text-align:center}
+#sum{font-size:clamp(54px,18vw,92px)}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}dt{font-size:14px;color:var(--soft)}dd{margin:0;font:400 30px "Lilita One",Impact,sans-serif}
+/* domande */
+.item{display:grid;gap:8px;padding:14px 0;border-top:2px solid var(--deep)}
+.item textarea{min-height:64px}.item .row button{font-size:15px;min-height:44px;padding:6px}
+.warn{font-weight:700;font-size:15px;color:#ffc4dd}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:8px;align-items:center}
+.opt button{min-height:46px;padding:6px;font-size:15px;border-radius:10px;border:2px solid #fff;background:transparent}
+.opt button.g{background:var(--no)}.opt button.s{background:var(--ok)}
+code{font:500 15px/1.5 ui-monospace,Menlo,monospace;background:var(--deep);border-radius:8px;padding:10px 12px;display:block;overflow-wrap:anywhere}
+fieldset{border:0;margin:0;padding:0;display:grid}legend{font-weight:700;font-size:15px;padding:0}label.ck input[type=radio]{accent-color:var(--pink)}
+#msg:not(:empty){padding-bottom:10px;font-weight:700}#bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+@media(max-height:640px){#clock{font-size:44px}#ans button{min-height:68px}#game{gap:8px}}
+</style></head><body>
+
+<main id="home">
+<h1>Avanti un altro</h1>
+<svg id="art" viewBox="0 0 400 232" role="img" aria-label="Palco con sipario rosa e due grandi pulsanti">
+<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5a3fe0"/><stop offset="1" stop-color="#3a2bc4"/></linearGradient></defs>
+<path fill="#161f96" d="M0 0h400v232H0z"/><path fill="#4152f0" d="M150 0h46l70 178H46zM214 0h40l110 178H176z" opacity=".55"/>
+<path fill="url(#f)" d="M0 178Q200 142 400 178v54H0z"/>
+<path fill="#ff5fa8" d="M0 0h104Q92 96 34 186L0 192zM400 0H296q12 96 70 186l34 6z"/>
+<path fill="#d63a86" d="M26 0h20Q42 100 12 188l-12 3v-8Q28 90 26 0zM74 0h18Q80 96 30 180l-8 4Q70 90 74 0zM374 0h-20q4 100 34 188l12 3v-8Q372 90 374 0zM326 0h-18q12 96 62 180l8 4Q330 90 326 0z"/>
+<path fill="#ff8fc2" d="M0 0h400v18q-25 22-50 0-25 22-50 0-25 22-50 0-25 22-50 0-25 22-50 0-25 22-50 0-25 22-50 0-25 22-50 0z"/>
+<ellipse cx="138" cy="198" rx="64" ry="14" fill="#1b1470"/><ellipse cx="270" cy="198" rx="64" ry="14" fill="#1b1470"/>
+<path fill="#c9cff5" d="M78 164h108v24q-54 22-108 0zM210 164h108v24q-54 22-108 0z"/><path fill="#949dde" d="M150 164h36v24q-16 7-36 9zM282 164h36v24q-16 7-36 9z"/>
+<ellipse cx="132" cy="164" rx="54" ry="16" fill="#fff"/><ellipse cx="264" cy="164" rx="54" ry="16" fill="#fff"/>
+<path fill="#0b9f52" d="M92 160q0-60 40-60t40 60q-40 18-80 0z"/><path fill="#077a3d" d="M146 103q26 10 26 57-12 6-26 8 12-32 0-65z"/>
+<path fill="#e0182d" d="M224 160q0-60 40-60t40 60q-40 18-80 0z"/><path fill="#ab0d1f" d="M278 103q26 10 26 57-12 6-26 8 12-32 0-65z"/>
+<g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="m118 124 24 24m0-24-24 24"/><path d="m250 137 10 11 18-23"/></g>
+</svg>
+<p>Rispondi <b>sempre sbagliato</b>. Se ti scappa la risposta giusta, si ricomincia dalla prima domanda.</p>
+<button class="go" id="start">Inizia la partita</button>
+<p id="todo" class="note"></p>
+<div class="row">
+<label>Tempo<select id="secs"><option value="60">60 secondi</option><option value="90">90 secondi</option><option value="120">120 secondi</option><option value="150" selected>150 secondi</option><option value="180">180 secondi</option></select></label>
+<label>Montepremi<select id="jack"><option value="100000">100.000 €</option><option value="150000">150.000 €</option><option value="200000" selected>200.000 €</option><option value="300000">300.000 €</option><option value="500000">500.000 €</option></select></label>
+</div>
+<label class="ck"><input type="checkbox" id="extra" checked>Dopo il tempo, 100 secondi con il montepremi che scende</label>
+<label class="ck"><input type="checkbox" id="snd" checked>Suoni</label>
+<button id="toBank">Cambia le domande (<span id="cnt"></span>)</button>
+<details><summary>Come si gioca</summary><ol>
+<li>Il presentatore tiene il telefono, legge la domanda e le due risposte.</li>
+<li>Tocca la risposta che dice il concorrente. Se è quella sbagliata diventa verde e si va avanti.</li>
+<li>Se è quella giusta diventa rossa e si riparte dalla prima, con le stesse domande nello stesso ordine. Il tempo non si ferma.</li>
+<li>Con tutte le risposte sbagliate di fila entro il tempo (in TV sono 21) si vince tutto il montepremi.</li>
+<li>A tempo scaduto restano 100 secondi: si riparte da 100.000 € e si perdono 1.000 € al secondo.</li>
+<li>Da 50.000 € in giù si può congelare la cifra. Si riparte dalla prima domanda, con 10 secondi per risposta, e al primo errore si perde tutto.</li></ol></details>
+</main>
+
+<main id="game" hidden>
+<div id="top"><div><span id="lab"></span><span id="clock" class="big"></span></div><div><span id="plab">Montepremi</span><span id="prize" class="big"></span></div></div>
+<div id="bulbs"></div>
+<div id="q" aria-live="polite"></div>
+<button id="freeze" hidden>Congela il montepremi</button>
+<div id="ans"><button id="a0"></button><button id="a1"></button></div>
+<div id="tools" class="row"><button id="undo">Annulla tocco</button><button id="pause">Pausa</button></div>
+<div id="cover" hidden><h2>In pausa</h2><button class="go" id="resume">Riprendi</button><button id="quit">Abbandona la partita</button></div>
+</main>
+
+<main id="end" hidden>
+<h2 id="verdict"></h2><div id="sum" class="big"></div><p id="why"></p>
+<dl><div><dt>Tempo</dt><dd id="eT"></dd></div><div><dt>Ripartenze</dt><dd id="eE"></dd></div><div><dt>Record di fila</dt><dd id="eB"></dd></div></dl>
+<button class="go" id="again">Avanti un altro!</button>
+<button id="same">Rigioca le stesse domande</button>
+<div class="row"><button id="undo2">Annulla ultimo tocco</button><button id="toHome">Menu</button></div>
+</main>
+
+<main id="bank" hidden>
+<h2>Domande</h2>
+<p class="note" id="src"></p>
+<h2 style="font-size:24px">Carica le tue</h2>
+<p>Scrivi un file txt o csv con una domanda per riga: domanda, risposta giusta, risposta sbagliata, separate da punto e virgola.</p>
+<code>Di che colore è la neve?;Bianca;Nera<br>Gatto o cane, chi abbaia?;Cane;Gatto</code>
+<fieldset><legend>Quale risposta è quella giusta?</legend>
+<label class="ck"><input type="radio" name="mode" id="mFirst" checked>La prima di ogni riga</label>
+<label class="ck"><input type="radio" name="mode" id="mHand">Le segno io a mano dopo</label></fieldset>
+<label class="ck"><input type="checkbox" id="mix" checked>Mescola a caso l'ordine delle due risposte</label>
+<p class="note">Se la domanda contiene già le due risposte («Gatto o cane, …»), resta l'ordine in cui si leggono.</p>
+<fieldset><legend>Domande che ci sono già</legend>
+<label class="ck"><input type="radio" name="how" id="hRep" checked>Sostituiscile</label>
+<label class="ck"><input type="radio" name="how" id="hAdd">Tienile e aggiungi le nuove</label></fieldset>
+<input type="file" id="file" accept=".txt,.csv,.tsv,.md,text/plain,text/csv" hidden>
+<button class="go" id="pickf">Carica un file</button>
+<label>Oppure incolla o scrivi qui<textarea id="paste" placeholder="Di che colore è la neve?;Bianca;Nera"></textarea></label>
+<button id="imp">Usa questo testo</button>
+<div class="row"><button id="dl">Scarica in csv</button><button id="reset">Rimetti le originali</button></div>
+<h2 style="font-size:24px">Elenco</h2>
+<p class="note">Tocca una risposta per segnarla come giusta: in partita sarà rossa, l'altra verde. Le modifiche si salvano da sole in questo browser.</p>
+<div id="list"></div>
+<button id="one">Nuova domanda</button>
+<div id="bar"><p id="msg" role="status"></p><div class="row"><button id="undoB" hidden>Annulla</button><button id="next" hidden></button><button class="go" id="back">Fatto</button></div></div>
+</main>
+
+<script>
+{
+// [domanda, risposta vera (rossa), risposta sbagliata da dire (verde)]
+const BASE=[
+["Terroristi o Don Matteo, chi pilotava l'aereo dell'11 settembre?","Terroristi","Don Matteo"],
+["Auto o capocchia, Enrico Papi vuole sapere quanto costa la tua?","Auto","Capocchia"],
+["Palestra o supermercato, dove si apposta Bossetti?","Palestra","Supermercato"],
+["Mignolo col prof o mignolo nel prof, è il titolo di un cartone animato su due topi da laboratorio.","Mignolo col prof","Mignolo nel prof"],
+["Asparago o finocchio, lo dice tua nonna quando vede Cecchi Paone.","Finocchio","Asparago"],
+["Duce o Gesù, viene citato nella Bibbia come il figlio di Dio.","Gesù","Duce"],
+["Mein Kampf o Vanity Fair, ne è il creatore Condé Montrose Nast nel 1913.","Vanity Fair","Mein Kampf"],
+["Ale e Franz o Palle e Trans, come si chiama il famoso duo comico?","Ale e Franz","Palle e Trans"],
+["Ciusky per Nobita o Cholesky per la fattorizzazione, cosa si usa per scomporre una matrice hermitiana definita positiva in un O grande di n³?","Cholesky per la fattorizzazione","Ciusky per Nobita"],
+["Sindrome di Tourette o sindrome di Turetta, scatta solo quando una donna prende un voto più alto del tuo.","Sindrome di Turetta","Sindrome di Tourette"],
+["Vero o falso, i ragazzi con la sindrome di Down possono battere le ali fino a 70-80 volte al secondo.","Falso","Vero"],
+["Di Garlasco o di Norimberga, lo è il processo riaperto recentemente perché si sono condannati degli innocenti.","Di Garlasco","Di Norimberga"],
+["Guerre nel mondo o gotiche culone su Instagram, il papa ha chiesto di bloccare le…?","Guerre nel mondo","Gotiche culone su Instagram"],
+["11 settembre o 8 marzo, una data da cancellare dalla storia umana.","11 settembre","8 marzo"],
+["Pippare o pucciare la testa nell'acqua, cosa si fa fare ai bambini al battesimo?","Pucciare","Pippare"],
+["Ilary Blasi o Amanda Knox, chi ha condotto il Grande Fratello quest'anno?","Ilary Blasi","Amanda Knox"],
+["“Le veline” o “Vincere e vinceremo”, è la frase esclamata da Ezio Greggio e diventata meme.","Le veline","Vincere e vinceremo"],
+["Di Padre Pio o di Benito Mussolini, ne trovi un busto nella chiesa di Nazareth.","Di Padre Pio","Di Benito Mussolini"],
+["Scorte di assorbenti o telecamere, le puoi trovare nei bagni femminili di Economia.","Scorte di assorbenti","Telecamere"],
+["Accetti o rifiuti, il caffè offerto dal professore se sei donna e vuoi il 30 all'esame.","Accetti","Rifiuti"],
+["Misseri o un missionario, è finito in carcere per aver solo dato una mano.","Misseri","Un missionario"]
+];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const eur=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'.')+' €';
+const KEY='avanti-un-altro',ls={get(k){try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch{return false}}};
+// una domanda: q testo, r le due risposte nell'ordine di lettura, g indice della giusta (null = da segnare)
+const row=(q,g,s,mix=true)=>{const r=order({q,g,s},mix);return{q,r,g:r[0]===g?0:1}};
+const toRows=a=>a.map(([q,g,s])=>row(q,g,s));
+const full=x=>!!(x.q.trim()&&x.r[0].trim()&&x.r[1].trim()&&x.r[0].trim().toLowerCase()!==x.r[1].trim().toLowerCase()),ready=x=>full(x)&&x.g!==null;
+const okRow=x=>x&&typeof x.q==='string'&&Array.isArray(x.r)&&x.r.length===2&&x.r.every(t=>typeof t==='string')&&[0,1,null].includes(x.g);
+let bank=[],prev=null,S=null,last=null,busy=false,view='home',db=null,tm=0;
+const show=v=>{view=v;for(const i of['home','game','end','bank'])$(i).hidden=i!==v;scrollTo(0,0)};
+const count=()=>{const n=bank.filter(ready).length;$('cnt').textContent=n;$('start').disabled=!n;$('todo').textContent=n<bank.length?`${bank.length-n} domande da completare: per ora restano fuori.`:''};
+const store=()=>{count();return ls.set('-domande',bank)};
+const cfgIds=['secs','jack','extra','snd'],cfg=()=>Object.fromEntries(cfgIds.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value]));
+const putCfg=c=>{if(c)for(const i of cfgIds)if(i in c)$(i).type==='checkbox'?$(i).checked=c[i]:$(i).value=c[i]};
+
+/* suoni */
+let ac=null;
+const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
+const tone=(f,d,at=0,type='triangle',v=.2)=>{if(!ac||!$('snd').checked)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const fx={ok(){tone(880,.12);tone(1320,.15,.06)},no(){tone(150,.5,0,'sawtooth',.22);tone(110,.5,.05,'sawtooth',.18)},tick(){tone(1000,.05,0,'square',.05)},win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,i*.12))},lose(){[392,330,262,196].forEach((f,i)=>tone(f,.4,i*.18))}};
+
+let lock=null;
+const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
+
+/* partita */
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// ordine di lettura: Vero/Sì per primi, poi l'ordine in cui compaiono nella domanda, altrimenti a caso
+const order=(x,mix=true)=>{const l=x.q.toLowerCase(),g=x.g.toLowerCase(),s=x.s.toLowerCase();
+ if(/^(vero|s[iì])$/.test(g))return[x.g,x.s];if(/^(vero|s[iì])$/.test(s))return[x.s,x.g];
+ const a=l.lastIndexOf(g),b=l.lastIndexOf(s);return a>=0&&b>=0&&a!==b?(a<b?[x.g,x.s]:[x.s,x.g]):mix?shuf([x.g,x.s]):[x.g,x.s]};
+const begin=qs=>{wake();const c=cfg();last=null;busy=false;
+ S={qs:qs||shuf(bank.filter(ready)).slice(0,21).map(x=>({q:x.q,g:x.r[x.g],o:[...x.r]})),i:0,ph:1,t:0,at:0,tot:0,err:0,best:0,T:+c.secs*1000,jack:+c.jack,extra:c.extra,prize:+c.jack,run:true,out:null};
+ ls.set('-cfg',c);awake();$('cover').hidden=true;show('game');card();paint()};
+const card=()=>{const x=S.qs[S.i];$('q').textContent=x.q;x.o.forEach((t,k)=>{const b=$('a'+k);b.textContent=t;b.className=''});
+ $('bulbs').innerHTML=S.qs.map((_,k)=>`<i class="${k<S.i?'on':k===S.i?'now':''}"></i>`).join('')};
+const left=()=>S.ph===1?S.T-S.t:S.ph===2?1e5-S.t:1e4-S.at;
+const paint=()=>{const l=Math.max(0,left());$('clock').textContent=Math.ceil(l/1000);
+ $('lab').textContent=S.ph===1?'Secondi':S.ph===2?'Il montepremi scende':'Secondi per rispondere';
+ $('plab').textContent=S.ph===3?'Congelato':'Montepremi';$('prize').textContent=eur(S.prize);
+ $('freeze').hidden=!(S.ph===2&&S.prize<=5e4&&S.prize>0);$('undo').disabled=!last||busy};
+let was=performance.now(),sec=-1;
+setInterval(()=>{const n=performance.now(),d=n-was;was=n;if(!S||!S.run||S.out||view!=='game')return;
+ S.t+=d;S.tot+=d;if(!busy)S.at+=d;
+ if(S.ph===1&&S.t>=S.T){if(!S.extra)return finish(false,'Tempo scaduto.');S.t-=S.T;S.ph=2;fx.no()}
+ if(S.ph===2){S.prize=Math.max(0,1e5-1000*Math.floor(S.t/1000));if(!S.prize)return finish(false,'Il montepremi è arrivato a zero.')}
+ if(S.ph===3&&S.at>=1e4)return finish(false,'Dieci secondi senza risposta.');
+ const k=Math.ceil(left()/1000);if(k!==sec){sec=k;if(k<=10&&S.ph!==2||S.ph===2)fx.tick()}paint()},100);
+const pick=k=>{if(busy||!S||!S.run||S.out||view!=='game')return;wake();
+ last=JSON.stringify({i:S.i,ph:S.ph,err:S.err,best:S.best});
+ const x=S.qs[S.i],bad=x.o[k]===x.g;busy=true;$('a'+k).className=bad?'no':'ok';document.body.className=bad?'bad':'good';
+ if(!bad){S.best=Math.max(S.best,S.i+1);if(S.i+1===S.qs.length)S.run=false;fx.ok()}else{S.err++;if(S.ph===3)S.run=false;fx.no()}
+ paint();clearTimeout(tm);
+ tm=setTimeout(()=>{busy=false;document.body.className='';
+  if(!bad&&S.i+1===S.qs.length)return finish(true,S.qs.length+' risposte sbagliate di fila.');
+  if(bad&&S.ph===3)return finish(false,'Risposta giusta: con il montepremi congelato non si può.');
+  S.i=bad?0:S.i+1;S.at=0;card();paint()},bad?650:170)};
+const finish=(w,why)=>{clearTimeout(tm);busy=false;document.body.className='';S.run=false;S.out={w,why};w?fx.win():fx.lose();result()};
+const result=()=>{const{w,why}=S.out;$('verdict').textContent=w?'Hai vinto!':'Hai perso';$('sum').textContent=eur(w?S.prize:0);$('why').textContent=why;
+ $('eT').textContent=Math.round(S.tot/1000)+' s';$('eE').textContent=S.err;$('eB').textContent=S.best+'/'+S.qs.length;
+ $('undo2').disabled=!last||/Tempo|zero|Dieci/.test(why);show('end')};
+const undo=()=>{if(!last||busy)return;Object.assign(S,JSON.parse(last),{out:null,run:true,at:0});last=null;show('game');card();paint()};
+const pause=()=>{if(view!=='game'||!S||S.out||!S.run||busy)return;S.run=false;$('cover').hidden=false};
+$('a0').onclick=()=>pick(0);$('a1').onclick=()=>pick(1);
+$('start').onclick=$('again').onclick=()=>begin();$('same').onclick=()=>begin(S.qs);
+$('undo').onclick=$('undo2').onclick=undo;$('pause').onclick=pause;
+$('resume').onclick=()=>{wake();awake();S.run=true;$('cover').hidden=true};
+$('quit').onclick=$('toHome').onclick=()=>{S=null;$('cover').hidden=true;show('home')};
+$('freeze').onclick=()=>{if(busy||S.ph!==2)return;S.ph=3;S.i=0;S.at=0;last=null;card();paint()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)busy?setTimeout(pause,700):pause()});
+addEventListener('keydown',e=>{if(view==='game'&&!e.repeat&&(e.key==='1'||e.key==='2'))pick(+e.key-1)});
+
+/* domande */
+const OPP={vero:'Falso',falso:'Vero','sì':'No',si:'No',no:'Sì'};
+const tidy=s=>(s||'').replace(/^\s*(?:[-•–]|\d+\s*[.)])\s+/,'').trim();
+const cap=s=>s&&s[0].toUpperCase()+s.slice(1),ans=s=>cap((s||'').trim().replace(/([^.])\.$/,'$1'));
+const norm=s=>s.toLowerCase().replace(/[“”"«»]/g,'').replace(/[’]/g,"'");
+// formato della nota: sotto la domanda "A o B, …" c'è solo la risposta da dire; l'altra si ricava dalla domanda
+const other=(q,s)=>{const o=OPP[s.toLowerCase()];if(o)return o;
+ const t=q.replace(/[“”"«»]/g,''),i=norm(t).indexOf(norm(s));let r='';if(i<0)return'';
+ const m=t.slice(i+s.length).match(/^\s+o\s+([^,?:]+)/i);
+ if(m)r=m[1];else{const e=t.slice(0,i).match(/^(.*?)\s+o\s+(?:\S+\s+)?$/i);if(e)r=e[1]}
+ return cap(r.trim())};
+// righe con separatore d; le virgolette contano solo se chiudono il campo
+const split=(t,d)=>{const out=[];let row=[],i=0;
+ for(;;){let v;const m=t[i]==='"'&&/^"((?:[^"]|"")*)"[ ]*(?=(.)|\n|$)/.exec(t.slice(i));
+  if(m&&(m[2]===undefined||m[2]===d)){v=m[1].replace(/""/g,'"').replace(/\n/g,' ');i+=m[0].length}
+  else{let j=i;while(j<t.length&&t[j]!==d&&t[j]!=='\n')j++;v=t.slice(i,j);i=j}
+  row.push(v.trim());
+  if(i>=t.length){out.push(row);break}
+  if(t[i]==='\n'){out.push(row);row=[]}i++}
+ return out.filter(r=>r.some(Boolean))};
+const table=t=>{for(const d of['\t','|',';',',']){const rs=split(t,d).map(r=>{while(r.length>3&&!r[r.length-1])r.pop();return r});
+  const n=rs.filter(r=>r.length===3&&r[1]&&r[2]).length;if(n&&n>=rs.length*(d===','?.8:.5))return rs}return null};
+const parse=(txt,hand,mix)=>{const t=txt.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1'),out=[];
+ const add=(q,g,s)=>{q=tidy(q);g=ans(g);s=ans(s);const x=row(q,g,s,mix);if(hand||!full(x))x.g=null;out.push(x)};
+ const rs=table(t);
+ if(rs){rs.forEach((r,i)=>{if(i===0&&/^domand[ae]$/i.test(r[0]))return;add(r[0],r[1],r[2])});return out}
+ for(const b of t.split(/\n\s*\n/)){const l=b.split('\n').map(x=>x.trim()).filter(x=>x&&!/^#/.test(x));
+  if(l.length%3===0)for(let i=0;i<l.length;i+=3)add(l[i],l[i+1],l[i+2]);
+  else for(let i=0;i<l.length;i+=2){const s=ans(l[i+1]);add(l[i],s?other(tidy(l[i]),s):'',s)}}
+ return out};
+const say=(t,u)=>{$('msg').textContent=t;$('undoB').hidden=!u};
+const status=()=>{const n=bank.filter(ready).length,k=bank.length-n;
+ $('src').textContent=`${bank.length} domande in elenco. `+(n>21?'A ogni partita ne escono 21 a caso.':'Escono tutte a ogni partita, in ordine casuale; in TV sono 21.');
+ $('next').hidden=!k;$('next').textContent=`Mancano ${k}`};
+const warn=x=>!full(x)?'Servono la domanda e due risposte diverse.':x.g===null?'Tocca «Segna» sulla risposta giusta.':'';
+const optb=(x,k)=>x.g===null?['','Segna giusta']:x.g===k?['g','Giusta']:['s','Sbagliata'];
+const item=(x,i)=>`<label>Domanda ${i+1}<textarea id="q${i}">${esc(x.q)}</textarea></label>`+[0,1].map(k=>{const[c,t]=optb(x,k);return`<div class="opt"><input id="r${k}-${i}" data-k="${k}" aria-label="${k?'Seconda':'Prima'} risposta" value="${esc(x.r[k])}"><button data-b="${k}" class="${c}">${t}</button></div>`}).join('')+`<p class="warn">${warn(x)}</p><div class="row"><button data-b="swap">Scambia ordine</button><button data-b="del">Elimina</button></div>`;
+const list=()=>{$('list').innerHTML=bank.map((x,i)=>`<div class="item" data-i="${i}">${item(x,i)}</div>`).join('');status()};
+const keep=()=>{if(!store())say('Questo browser non salva i dati: scarica il csv prima di uscire.')};
+const change=(b,t)=>{prev=JSON.stringify(bank);bank=b;list();say(t,true);keep()};
+$('toBank').onclick=()=>{prev=null;say('');list();show('bank')};
+$('back').onclick=()=>show('home');
+$('undoB').onclick=()=>{if(!prev)return;bank=JSON.parse(prev);prev=null;list();say('Annullato.');keep()};
+const load=txt=>{const hand=$('mHand').checked,n=parse(txt,hand,$('mix').checked);
+ if(!n.length)return say('Non ho trovato domande in questo testo.');
+ const add=$('hAdd').checked,k=n.filter(x=>!ready(x)).length;
+ change(add?[...bank,...n]:n,`${n.length} domande caricate.`+(k?` ${k} da completare.`:''));
+ if(k)jump(add?bank.length-n.length:0);return true};
+const jump=from=>{let i=bank.findIndex((x,j)=>j>=from&&!ready(x));if(i<0)i=bank.findIndex(x=>!ready(x));if(i>=0)document.querySelector(`.item[data-i="${i}"]`).scrollIntoView({block:'center'})};
+$('next').onclick=()=>jump(0);
+$('pickf').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const b=new Uint8Array(await f.arrayBuffer());let t;
+  if(b[0]===255&&b[1]===254)t=new TextDecoder('utf-16le').decode(b);
+  else try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1252').decode(b)}
+  if(t.includes('\0'))say('Questo non è un file di testo: salvalo come txt o csv.');else load(t)}catch{say('Non riesco a leggere il file.')}
+ e.target.value=''};
+$('imp').onclick=()=>{if(!$('paste').value.trim())return say('Scrivi o incolla prima qualche domanda.');if(load($('paste').value))$('paste').value=''};
+$('reset').onclick=()=>change(toRows(BASE),`Rimesse le ${BASE.length} domande originali.`);
+$('one').onclick=()=>{bank.push({q:'',r:['',''],g:null});list();keep();$('q'+(bank.length-1)).focus()};
+const fresh=(el,x)=>{el.querySelectorAll('.opt button').forEach((b,k)=>[b.className,b.textContent]=optb(x,k));el.querySelector('.warn').textContent=warn(x);status()};
+$('list').oninput=e=>{const el=e.target.closest('.item'),x=bank[el.dataset.i],k=e.target.dataset.k;if(k===undefined)x.q=e.target.value;else x.r[k]=e.target.value;fresh(el,x);keep()};
+$('list').onclick=e=>{const b=e.target.dataset.b;if(b===undefined)return;const el=e.target.closest('.item'),i=+el.dataset.i,x=bank[i];
+ if(b==='del')return change(bank.filter((_,j)=>j!==i),'Domanda eliminata.');
+ if(b==='swap'){x.r.reverse();if(x.g!==null)x.g=1-x.g;el.innerHTML=item(x,i)}else{x.g=+b;fresh(el,x)}keep()};
+$('dl').onclick=()=>{const c=s=>/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+ const t='domanda;giusta;sbagliata\r\n'+bank.map(x=>{const g=x.g||0;return[x.q,x.r[g],x.r[1-g]].map(s=>c(s.replace(/\n/g,' '))).join(';')}).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+t],{type:'text/csv;charset=utf-8'}));a.download='domande.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+
+/* avvio */
+{const l=ls.get('-domande');bank=Array.isArray(l)&&l.length&&l.every(okRow)?l:toRows(BASE)}
+count();putCfg(ls.get('-cfg'));
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
