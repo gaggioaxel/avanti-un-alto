@@ -2,7 +2,7 @@
 
 Web app per giocare a voce al gioco finale: rispondi sempre sbagliato, contro il tempo. Alla prima risposta giusta si ricomincia da capo.
 
-**Gioca:** https://gaggioaxel.github.io/avanti-un-altro/
+**Gioca:** https://gaggioaxel.github.io/avanti-un-alto/
 
 ## Le tue domande
 
