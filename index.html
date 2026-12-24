@@ -93,7 +93,6 @@ code{font:500 15px/1.5 ui-monospace,Menlo,monospace;background:var(--deep);borde
 <label>Montepremi<select id="jack"><option value="100000">100.000 €</option><option value="150000">150.000 €</option><option value="200000" selected>200.000 €</option><option value="300000">300.000 €</option><option value="500000">500.000 €</option></select></label>
 </div>
 <label class="ck"><input type="checkbox" id="extra" checked>Dopo il tempo, 100 secondi con il montepremi che scende</label>
-<label class="ck"><input type="checkbox" id="snd" checked>Suoni</label>
 <button id="toBank">Cambia le domande (<span id="cnt"></span>)</button>
 <details id="inst"><summary>Installa sul telefono</summary><p><b>iPhone:</b> apri il gioco in Safari, tocca Condividi e poi «Aggiungi alla schermata Home».</p><p><b>Android:</b> dal menu di Chrome scegli «Installa app».</p><button id="ibtn" hidden>Installa ora</button><p class="note">Si apre a tutto schermo con la sua icona e funziona anche senza connessione. Su iPhone l'app installata tiene le domande separate da Safari: caricale lì.</p></details>
 <details><summary>Come si gioca</summary><ol>
@@ -177,13 +176,13 @@ let bank=[],prev=null,S=null,last=null,busy=false,view='home',db=null,tm=0;
 const show=v=>{view=v;for(const i of['home','game','end','bank'])$(i).hidden=i!==v;scrollTo(0,0)};
 const count=()=>{const n=bank.filter(ready).length;$('cnt').textContent=n;$('start').disabled=!n;$('todo').textContent=n<bank.length?`Domande da completare: ${bank.length-n}. Per ora restano fuori.`:''};
 const store=()=>{count();return ls.set('-domande',bank.filter(x=>x.o).map(x=>({q:x.o.q,r:x.o.r,g:x.g})))};
-const cfgIds=['secs','jack','extra','snd'],cfg=()=>Object.fromEntries(cfgIds.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value]));
+const cfgIds=['secs','jack','extra'],cfg=()=>Object.fromEntries(cfgIds.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value]));
 const putCfg=c=>{if(c)for(const i of cfgIds)if(i in c)$(i).type==='checkbox'?$(i).checked=c[i]:$(i).value=c[i]};
 
 /* suoni */
 let ac=null;
 const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
-const tone=(f,d,at=0,type='triangle',v=.2)=>{if(!ac||!$('snd').checked)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const tone=(f,d,at=0,type='triangle',v=.2)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
 const fx={ok(){tone(880,.12);tone(1320,.15,.06)},no(){tone(150,.5,0,'sawtooth',.22);tone(110,.5,.05,'sawtooth',.18)},tick(){tone(1000,.05,0,'square',.05)},win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,i*.12))},lose(){[392,330,262,196].forEach((f,i)=>tone(f,.4,i*.18))}};
 
 let lock=null;
