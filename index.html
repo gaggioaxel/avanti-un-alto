@@ -63,8 +63,9 @@ dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}d
 .opt button{min-height:46px;padding:6px;font-size:15px;border-radius:10px;border:2px solid #fff;background:transparent}
 .opt button.g{background:var(--no)}.opt button.s{background:var(--ok)}
 code{font:500 15px/1.5 ui-monospace,Menlo,monospace;background:var(--deep);border-radius:8px;padding:10px 12px;display:block;overflow-wrap:anywhere}
-fieldset{border:0;margin:0;padding:0;display:grid}legend{font-weight:700;font-size:15px;padding:0}label.ck input[type=radio]{accent-color:var(--pink)}
-#msg:not(:empty){padding-bottom:10px;font-weight:700}#bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+#info{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#info:not(:has(:not([hidden]):not(:empty))){display:none}#info button{min-height:44px;font-size:15px;padding:6px 14px}#msg{flex:1 1 150px;font-weight:700}
+#bar .row{margin-top:8px}
+#bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
 @media(max-height:640px){#clock{font-size:44px}#ans button{min-height:68px}#game{gap:8px}}
 </style></head><body>
 
@@ -94,6 +95,7 @@ fieldset{border:0;margin:0;padding:0;display:grid}legend{font-weight:700;font-si
 <label class="ck"><input type="checkbox" id="extra" checked>Dopo il tempo, 100 secondi con il montepremi che scende</label>
 <label class="ck"><input type="checkbox" id="snd" checked>Suoni</label>
 <button id="toBank">Cambia le domande (<span id="cnt"></span>)</button>
+<details id="inst"><summary>Installa sul telefono</summary><p><b>iPhone:</b> apri il gioco in Safari, tocca Condividi e poi «Aggiungi alla schermata Home».</p><p><b>Android:</b> dal menu di Chrome scegli «Installa app».</p><button id="ibtn" hidden>Installa ora</button><p class="note">Si apre a tutto schermo con la sua icona e funziona anche senza connessione. Su iPhone l'app installata tiene le domande separate da Safari: caricale lì.</p></details>
 <details><summary>Come si gioca</summary><ol>
 <li>Il presentatore tiene il telefono, legge la domanda e le due risposte.</li>
 <li>Tocca la risposta che dice il concorrente. Se è quella sbagliata diventa verde e si va avanti.</li>
@@ -123,28 +125,18 @@ fieldset{border:0;margin:0;padding:0;display:grid}legend{font-weight:700;font-si
 
 <main id="bank" hidden>
 <h2>Domande</h2>
-<p class="note" id="src"></p>
-<h2 style="font-size:24px">Carica le tue</h2>
-<p>Scrivi un file txt o csv con una domanda per riga: domanda, risposta giusta, risposta sbagliata, separate da punto e virgola.</p>
-<code>Di che colore è la neve?;Bianca;Nera<br>Gatto o cane, chi abbaia?;Cane;Gatto</code>
-<fieldset><legend>Quale risposta è quella giusta?</legend>
-<label class="ck"><input type="radio" name="mode" id="mFirst" checked>La prima di ogni riga</label>
-<label class="ck"><input type="radio" name="mode" id="mHand">Le segno io a mano dopo</label></fieldset>
-<label class="ck"><input type="checkbox" id="mix" checked>Mescola a caso l'ordine delle due risposte</label>
-<p class="note">Se la domanda contiene già le due risposte («Gatto o cane, …»), resta l'ordine in cui si leggono.</p>
-<fieldset><legend>Domande che ci sono già</legend>
-<label class="ck"><input type="radio" name="how" id="hRep" checked>Sostituiscile</label>
-<label class="ck"><input type="radio" name="how" id="hAdd">Tienile e aggiungi le nuove</label></fieldset>
+<p>Una domanda per riga, con le due risposte separate da <b>|</b> oppure da <b>;</b></p>
+<textarea id="paste" aria-label="Incolla qui le domande" placeholder="Gatto o cane, chi abbaia? | Gatto | Cane&#10;Di che colore è la neve?; Bianca; Nera"></textarea>
+<div class="row"><button class="go" id="imp">Sostituisci</button><button id="add">Aggiungi</button></div>
 <input type="file" id="file" accept=".txt,.csv,.tsv,.md,text/plain,text/csv" hidden>
-<button class="go" id="pickf">Carica un file</button>
-<label>Oppure incolla o scrivi qui<textarea id="paste" placeholder="Di che colore è la neve?;Bianca;Nera"></textarea></label>
-<button id="imp">Usa questo testo</button>
-<div class="row"><button id="dl">Scarica in csv</button><button id="reset">Rimetti le originali</button></div>
-<h2 style="font-size:24px">Elenco</h2>
-<p class="note">Tocca una risposta per segnarla come giusta: in partita sarà rossa, l'altra verde. Le modifiche si salvano da sole in questo browser.</p>
+<button id="pickf">Carica un file txt o csv</button>
+<h2 style="font-size:24px">Elenco (<span id="tot"></span>)</h2>
+<p class="note">Segna la risposta giusta di ogni domanda. Se è al contrario, tocca un colore e si scambiano. In partita si vince dicendo quella sbagliata.</p>
 <div id="list"></div>
-<button id="one">Nuova domanda</button>
-<div id="bar"><p id="msg" role="status"></p><div class="row"><button id="undoB" hidden>Annulla</button><button id="next" hidden></button><button class="go" id="back">Fatto</button></div></div>
+<button id="one">Scrivi una domanda</button>
+<div class="row"><button id="dl">Scarica in csv</button><button id="reset">Rimetti le originali</button></div>
+<div id="bar"><div id="info"><p id="msg" role="status"></p><button id="undoB" hidden>Annulla</button><button id="next" hidden></button></div>
+<div class="row"><button id="back">Indietro</button><button class="go" id="save" disabled>Salva</button></div></div>
 </main>
 
 <script>
@@ -176,15 +168,16 @@ const BASE=[
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const eur=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'.')+' €';
 const KEY='avanti-un-altro',ls={get(k){try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch{return false}}};
+// o = testo salvato: i tasti si salvano subito, i testi solo con Salva
 // una domanda: q testo, r le due risposte nell'ordine di lettura, g indice della giusta (null = da segnare)
-const row=(q,g,s,mix=true)=>{const r=order({q,g,s},mix);return{q,r,g:r[0]===g?0:1}};
-const toRows=a=>a.map(([q,g,s])=>row(q,g,s));
+const row=(q,r,g)=>({q,r,g,o:{q,r:[...r]}});
+const toRows=a=>a.map(([q,g,s])=>{const r=order({q,g,s});return row(q,r,r[0]===g?0:1)});
 const full=x=>!!(x.q.trim()&&x.r[0].trim()&&x.r[1].trim()&&x.r[0].trim().toLowerCase()!==x.r[1].trim().toLowerCase()),ready=x=>full(x)&&x.g!==null;
 const okRow=x=>x&&typeof x.q==='string'&&Array.isArray(x.r)&&x.r.length===2&&x.r.every(t=>typeof t==='string')&&[0,1,null].includes(x.g);
 let bank=[],prev=null,S=null,last=null,busy=false,view='home',db=null,tm=0;
 const show=v=>{view=v;for(const i of['home','game','end','bank'])$(i).hidden=i!==v;scrollTo(0,0)};
-const count=()=>{const n=bank.filter(ready).length;$('cnt').textContent=n;$('start').disabled=!n;$('todo').textContent=n<bank.length?`${bank.length-n} domande da completare: per ora restano fuori.`:''};
-const store=()=>{count();return ls.set('-domande',bank)};
+const count=()=>{const n=bank.filter(ready).length;$('cnt').textContent=n;$('start').disabled=!n;$('todo').textContent=n<bank.length?`Domande da completare: ${bank.length-n}. Per ora restano fuori.`:''};
+const store=()=>{count();return ls.set('-domande',bank.filter(x=>x.o).map(x=>({q:x.o.q,r:x.o.r,g:x.g})))};
 const cfgIds=['secs','jack','extra','snd'],cfg=()=>Object.fromEntries(cfgIds.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value]));
 const putCfg=c=>{if(c)for(const i of cfgIds)if(i in c)$(i).type==='checkbox'?$(i).checked=c[i]:$(i).value=c[i]};
 
@@ -197,14 +190,19 @@ const fx={ok(){tone(880,.12);tone(1320,.15,.06)},no(){tone(150,.5,0,'sawtooth',.
 let lock=null;
 const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
 
+// al massimo 21 per giro: prima quelle non ancora uscite, poi si completa con le altre
+let used=new Set();
+const draw=()=>{const all=shuf(bank.filter(ready)),a=all.filter(x=>!used.has(x.q)),b=all.filter(x=>used.has(x.q));if(a.length<=21)used.clear();
+ const s=[...a,...b].slice(0,21);if(all.length>21)s.forEach(x=>used.add(x.q));return shuf(s)};
+
 /* partita */
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // ordine di lettura: Vero/Sì per primi, poi l'ordine in cui compaiono nella domanda, altrimenti a caso
-const order=(x,mix=true)=>{const l=x.q.toLowerCase(),g=x.g.toLowerCase(),s=x.s.toLowerCase();
+const order=x=>{const l=x.q.toLowerCase(),g=x.g.toLowerCase(),s=x.s.toLowerCase();
  if(/^(vero|s[iì])$/.test(g))return[x.g,x.s];if(/^(vero|s[iì])$/.test(s))return[x.s,x.g];
- const a=l.lastIndexOf(g),b=l.lastIndexOf(s);return a>=0&&b>=0&&a!==b?(a<b?[x.g,x.s]:[x.s,x.g]):mix?shuf([x.g,x.s]):[x.g,x.s]};
+ const a=l.lastIndexOf(g),b=l.lastIndexOf(s);return a>=0&&b>=0&&a!==b?(a<b?[x.g,x.s]:[x.s,x.g]):shuf([x.g,x.s])};
 const begin=qs=>{wake();const c=cfg();last=null;busy=false;
- S={qs:qs||shuf(bank.filter(ready)).slice(0,21).map(x=>({q:x.q,g:x.r[x.g],o:[...x.r]})),i:0,ph:1,t:0,at:0,tot:0,err:0,best:0,T:+c.secs*1000,jack:+c.jack,extra:c.extra,prize:+c.jack,run:true,out:null};
+ S={qs:qs||draw().map(x=>({q:x.q,g:x.r[x.g],o:[...x.r]})),i:0,ph:1,t:0,at:0,tot:0,err:0,best:0,T:+c.secs*1000,jack:+c.jack,extra:c.extra,prize:+c.jack,run:true,out:null};
  ls.set('-cfg',c);awake();$('cover').hidden=true;show('game');card();paint()};
 const card=()=>{const x=S.qs[S.i];$('q').textContent=x.q;x.o.forEach((t,k)=>{const b=$('a'+k);b.textContent=t;b.className=''});
  $('bulbs').innerHTML=S.qs.map((_,k)=>`<i class="${k<S.i?'on':k===S.i?'now':''}"></i>`).join('')};
@@ -264,34 +262,41 @@ const split=(t,d)=>{const out=[];let row=[],i=0;
   if(i>=t.length){out.push(row);break}
   if(t[i]==='\n'){out.push(row);row=[]}i++}
  return out.filter(r=>r.some(Boolean))};
-const table=t=>{for(const d of['\t','|',';',',']){const rs=split(t,d).map(r=>{while(r.length>3&&!r[r.length-1])r.pop();return r});
-  const n=rs.filter(r=>r.length===3&&r[1]&&r[2]).length;if(n&&n>=rs.length*(d===','?.8:.5))return rs}return null};
-const parse=(txt,hand,mix)=>{const t=txt.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1'),out=[];
- const add=(q,g,s)=>{q=tidy(q);g=ans(g);s=ans(s);const x=row(q,g,s,mix);if(hand||!full(x))x.g=null;out.push(x)};
- const rs=table(t);
- if(rs){rs.forEach((r,i)=>{if(i===0&&/^domand[ae]$/i.test(r[0]))return;add(r[0],r[1],r[2])});return out}
+// una riga vale se dà domanda e due risposte con almeno uno dei separatori
+const cells=(l,ds)=>{for(const d of ds){const r=split(l,d)[0]||[];while(r.length>3&&!r[r.length-1])r.pop();if(r.length===3&&r[1]&&r[2])return r}return null};
+const table=ls=>{for(const[ds,min]of[['|\t;',.5],[',',.8]]){const rs=ls.map(l=>cells(l,ds)||[l,'','']),n=rs.filter(r=>r[1]).length;if(n&&n>=ls.length*min)return rs}return null};
+const parse=txt=>{const t=txt.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1'),out=[];
+ // un asterisco finale segna la giusta: lo scrive «Scarica in csv»
+ const add=(q,a,b,g=null)=>{const m=[a,b].map(t=>/\*\s*$/.test(t||''));if(m[0]!==m[1])g=m[0]?0:1;[a,b]=[a,b].map(t=>(t||'').replace(/\*\s*$/,''));const x=row(tidy(q),[ans(a),ans(b)],g);if(!full(x))x.g=null;out.push(x)};
+ const rs=table(t.split('\n').map(l=>l.trim()).filter(Boolean));
+ if(rs){rs.forEach((r,i)=>{if(i===0&&/^domand[ae]$/i.test(r[0]))return;add(...r)});return out}
  for(const b of t.split(/\n\s*\n/)){const l=b.split('\n').map(x=>x.trim()).filter(x=>x&&!/^#/.test(x));
   if(l.length%3===0)for(let i=0;i<l.length;i+=3)add(l[i],l[i+1],l[i+2]);
-  else for(let i=0;i<l.length;i+=2){const s=ans(l[i+1]);add(l[i],s?other(tidy(l[i]),s):'',s)}}
+  else for(let i=0;i<l.length;i+=2){const s=ans(l[i+1]),g=s?other(tidy(l[i]),s):'';if(g){const o=order({q:tidy(l[i]),g,s});add(l[i],...o,o[0]===g?0:1)}else add(l[i],s,'')}}
  return out};
 const say=(t,u)=>{$('msg').textContent=t;$('undoB').hidden=!u};
-const status=()=>{const n=bank.filter(ready).length,k=bank.length-n;
- $('src').textContent=`${bank.length} domande in elenco. `+(n>21?'A ogni partita ne escono 21 a caso.':'Escono tutte a ogni partita, in ordine casuale; in TV sono 21.');
- $('next').hidden=!k;$('next').textContent=`Mancano ${k}`};
-const warn=x=>!full(x)?'Servono la domanda e due risposte diverse.':x.g===null?'Tocca «Segna» sulla risposta giusta.':'';
-const optb=(x,k)=>x.g===null?['','Segna giusta']:x.g===k?['g','Giusta']:['s','Sbagliata'];
-const item=(x,i)=>`<label>Domanda ${i+1}<textarea id="q${i}">${esc(x.q)}</textarea></label>`+[0,1].map(k=>{const[c,t]=optb(x,k);return`<div class="opt"><input id="r${k}-${i}" data-k="${k}" aria-label="${k?'Seconda':'Prima'} risposta" value="${esc(x.r[k])}"><button data-b="${k}" class="${c}">${t}</button></div>`}).join('')+`<p class="warn">${warn(x)}</p><div class="row"><button data-b="swap">Scambia ordine</button><button data-b="del">Elimina</button></div>`;
+const same=x=>x.o&&x.q===x.o.q&&x.r[0]===x.o.r[0]&&x.r[1]===x.o.r[1],dirty=()=>bank.some(x=>!same(x));
+const status=()=>{const k=bank.filter(x=>!ready(x)).length,d=dirty();$('tot').textContent=bank.length;
+ $('next').hidden=!k;$('next').textContent=k===1?'Ne manca 1':`Ne mancano ${k}`;
+ $('save').disabled=!d;if(d)say('Modifiche non salvate',!$('undoB').hidden);else if($('msg').textContent==='Modifiche non salvate')say('');stay()};
+let leave=false;const stay=()=>{leave=false;$('back').textContent='Indietro'};
+const warn=x=>!full(x)?'Servono la domanda e due risposte diverse.':x.g===null?'Quale delle due è giusta?':'';
+const optb=(x,k)=>x.g===null?['','Giusta?']:x.g===k?['g','Giusta']:['s','Sbagliata'];
+const item=(x,i)=>`<label>Domanda ${i+1}<textarea id="q${i}">${esc(x.q)}</textarea></label>`+[0,1].map(k=>{const[c,t]=optb(x,k);return`<div class="opt"><input id="r${k}-${i}" data-k="${k}" aria-label="Risposta ${k+1}" value="${esc(x.r[k])}"><button data-b="${k}" class="${c}">${t}</button></div>`}).join('')+`<p class="warn">${warn(x)}</p><button data-b="del">Elimina</button>`;
 const list=()=>{$('list').innerHTML=bank.map((x,i)=>`<div class="item" data-i="${i}">${item(x,i)}</div>`).join('');status()};
 const keep=()=>{if(!store())say('Questo browser non salva i dati: scarica il csv prima di uscire.')};
 const change=(b,t)=>{prev=JSON.stringify(bank);bank=b;list();say(t,true);keep()};
 $('toBank').onclick=()=>{prev=null;say('');list();show('bank')};
-$('back').onclick=()=>show('home');
+// uscire senza salvare rimette i testi salvati
+$('back').onclick=()=>{if(dirty()&&!leave){leave=true;$('back').textContent='Esci senza salvare';return}
+ bank=bank.filter(x=>x.o).map(x=>row(x.o.q,x.o.r,x.g));count();show('home')};
+$('save').onclick=()=>{bank=bank.filter(x=>x.q.trim()||x.r[0].trim()||x.r[1].trim()).map(x=>{const y=row(x.q.trim(),x.r.map(t=>t.trim()),x.g);if(!full(y))y.g=null;return y});
+ if(!bank.length){list();say('Serve almeno una domanda.');return}
+ if(store())show('home');else{list();keep()}};
 $('undoB').onclick=()=>{if(!prev)return;bank=JSON.parse(prev);prev=null;list();say('Annullato.');keep()};
-const load=txt=>{const hand=$('mHand').checked,n=parse(txt,hand,$('mix').checked);
- if(!n.length)return say('Non ho trovato domande in questo testo.');
- const add=$('hAdd').checked,k=n.filter(x=>!ready(x)).length;
- change(add?[...bank,...n]:n,`${n.length} domande caricate.`+(k?` ${k} da completare.`:''));
- if(k)jump(add?bank.length-n.length:0);return true};
+const load=(txt,add)=>{const n=parse(txt);if(!n.length){say('Non ho trovato domande in questo testo.');return false}
+ const from=add?bank.length:0,k=n.filter(x=>!ready(x)).length;
+ change(add?[...bank,...n]:n,n.length===1?'1 domanda caricata.':`${n.length} domande caricate.`);if(k)jump(from);return true};
 const jump=from=>{let i=bank.findIndex((x,j)=>j>=from&&!ready(x));if(i<0)i=bank.findIndex(x=>!ready(x));if(i>=0)document.querySelector(`.item[data-i="${i}"]`).scrollIntoView({block:'center'})};
 $('next').onclick=()=>jump(0);
 $('pickf').onclick=()=>$('file').click();
@@ -301,20 +306,29 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   else try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1252').decode(b)}
   if(t.includes('\0'))say('Questo non è un file di testo: salvalo come txt o csv.');else load(t)}catch{say('Non riesco a leggere il file.')}
  e.target.value=''};
-$('imp').onclick=()=>{if(!$('paste').value.trim())return say('Scrivi o incolla prima qualche domanda.');if(load($('paste').value))$('paste').value=''};
+const text=add=>{if(!$('paste').value.trim())return say('Scrivi o incolla prima qualche domanda.');if(load($('paste').value,add))$('paste').value=''};
+$('imp').onclick=()=>text(false);$('add').onclick=()=>text(true);
 $('reset').onclick=()=>change(toRows(BASE),`Rimesse le ${BASE.length} domande originali.`);
-$('one').onclick=()=>{bank.push({q:'',r:['',''],g:null});list();keep();$('q'+(bank.length-1)).focus()};
+$('one').onclick=()=>{bank.push({q:'',r:['',''],g:null,o:null});list();$('q'+(bank.length-1)).focus()};
 const fresh=(el,x)=>{el.querySelectorAll('.opt button').forEach((b,k)=>[b.className,b.textContent]=optb(x,k));el.querySelector('.warn').textContent=warn(x);status()};
-$('list').oninput=e=>{const el=e.target.closest('.item'),x=bank[el.dataset.i],k=e.target.dataset.k;if(k===undefined)x.q=e.target.value;else x.r[k]=e.target.value;fresh(el,x);keep()};
+$('list').oninput=e=>{const el=e.target.closest('.item'),x=bank[el.dataset.i],k=e.target.dataset.k;if(k===undefined)x.q=e.target.value;else x.r[k]=e.target.value;fresh(el,x)};
+// se è già segnata, i due tasti fanno la stessa cosa: scambiano giusta e sbagliata
 $('list').onclick=e=>{const b=e.target.dataset.b;if(b===undefined)return;const el=e.target.closest('.item'),i=+el.dataset.i,x=bank[i];
  if(b==='del')return change(bank.filter((_,j)=>j!==i),'Domanda eliminata.');
- if(b==='swap'){x.r.reverse();if(x.g!==null)x.g=1-x.g;el.innerHTML=item(x,i)}else{x.g=+b;fresh(el,x)}keep()};
+ x.g=x.g===null?+b:1-x.g;say('Salvato.');fresh(el,x);keep()};
 $('dl').onclick=()=>{const c=s=>/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
- const t='domanda;giusta;sbagliata\r\n'+bank.map(x=>{const g=x.g||0;return[x.q,x.r[g],x.r[1-g]].map(s=>c(s.replace(/\n/g,' '))).join(';')}).join('\r\n');
+ const t='domanda;risposta 1;risposta 2\r\n'+bank.map(x=>{return[x.q,...x.r.map((t,k)=>k===x.g?t+'*':t)].map(s=>c(s.replace(/\n/g,' '))).join(';')}).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+t],{type:'text/csv;charset=utf-8'}));a.download='domande.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 
+/* installazione */
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('inst').hidden=true;
+let ip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('ibtn').hidden=false});
+$('ibtn').onclick=async()=>{if(!ip)return;const e=ip;ip=null;$('ibtn').hidden=true;await e.prompt()};
+addEventListener('appinstalled',()=>$('inst').hidden=true);
+
 /* avvio */
-{const l=ls.get('-domande');bank=Array.isArray(l)&&l.length&&l.every(okRow)?l:toRows(BASE)}
+{const l=ls.get('-domande');bank=Array.isArray(l)&&l.length&&l.every(okRow)?l.map(x=>row(x.q,x.r,x.g)):toRows(BASE)}
 count();putCfg(ls.get('-cfg'));
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
