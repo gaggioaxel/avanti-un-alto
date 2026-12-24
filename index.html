@@ -327,7 +327,10 @@ $('ibtn').onclick=async()=>{if(!ip)return;const e=ip;ip=null;$('ibtn').hidden=tr
 addEventListener('appinstalled',()=>$('inst').hidden=true);
 
 /* avvio */
-{const l=ls.get('-domande');bank=Array.isArray(l)&&l.length&&l.every(okRow)?l.map(x=>row(x.q,x.r,x.g)):toRows(BASE)}
+{const l=ls.get('-domande');bank=Array.isArray(l)&&l.length&&l.every(okRow)?l.map(x=>row(x.q,x.r,x.g)):toRows(BASE);
+ // versioni superate di una domanda originale, rimaste nelle liste salvate: si aggiornano da sole
+ const old=['Scorte di assorbenti o telecamere, le puoi trovare nei bagni femminili di Economia.','Sapone intimo o telecamere, li puoi trovare nei bagni femminili di Economia.'],now=BASE.find(b=>b[0].startsWith('Serrature funzionanti'));
+ if(now&&bank.some(x=>old.includes(x.q))){bank=bank.map(x=>old.includes(x.q)?toRows([now])[0]:x);store()}}
 count();putCfg(ls.get('-cfg'));
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
