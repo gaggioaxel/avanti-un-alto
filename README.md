@@ -1,4 +1,4 @@
-# Avanti un altro!
+# Avanti un alto!
 
 Web app per giocare a voce al gioco finale: rispondi sempre sbagliato, contro il tempo. Alla prima risposta giusta si ricomincia da capo.
 
